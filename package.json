@@ -2,6 +2,7 @@
   "name": "liturgy-of-the-day",
   "version": "0.1.0",
   "description": "Liturgy of the Day component",
+  "type": "module",
   "keywords": [
     "react",
     "liturgy",
@@ -9,8 +10,16 @@
     "saint"
   ],
   "author": "John R. D'Orazio <priest@johnromanodorazio.com> (https://litcal.johnromanodorazio.com)",
-  "browser": "dist/index.js",
-  "module": "dist/index.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "browser": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "sideEffects": false,
   "files": [
     "dist",
     "README.md"
@@ -25,6 +34,12 @@
     "email": "priest@johnromanodorazio.com"
   },
   "license": "Apache-2.0",
+  "peerDependencies": {
+    "i18next": ">=26",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "react-i18next": ">=17"
+  },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -42,7 +57,7 @@
     "start": "vite",
     "startProd": "vite --mode prod",
     "buildApp": "vite build",
-    "build": "rm -rf dist && NODE_ENV=production babel src/lib --out-dir dist --copy-files",
+    "build": "vite build --config vite.lib.config.mjs",
     "test": "vitest run"
   },
   "packageManager": "yarn@4.4.1"

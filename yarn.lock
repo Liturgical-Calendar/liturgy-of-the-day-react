@@ -1420,6 +1420,11 @@ __metadata:
     react-i18next: "npm:^17.1.13"
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
+  peerDependencies:
+    i18next: ">=26"
+    react: ">=18"
+    react-dom: ">=18"
+    react-i18next: ">=17"
   languageName: unknown
   linkType: soft
 

@@ -1,6 +1,7 @@
 # Vite Migration Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans
+> to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace Create React App with Vite for the demo, build `dist/` as a Vite library with peer dependencies, and
 isolate the component's i18next instance.
@@ -42,6 +43,7 @@ in jsdom.
 ### Task 1: Vite toolchain and demo
 
 **Files:**
+
 - Modify: `package.json` (deps, scripts, resolutions), `.nvmrc`, `yarn.lock`
 - Create: `vite.config.js`, `index.html` (moved from `public/index.html`)
 - Rename: `src/index.js` → `src/index.jsx`, `src/App.js` → `src/App.jsx`,
@@ -51,6 +53,7 @@ in jsdom.
 - Delete: `babel.config.json`, `public/` (empty after the move)
 
 **Interfaces:**
+
 - Produces: scripts `start`, `startProd`, `buildApp` as in the spec table; `vite.config.js` exporting
   `defineConfig(({ mode }) => …)` with `plugins: [react()]`, `build.outDir: 'build'`.
 
@@ -81,6 +84,7 @@ in jsdom.
 ### Task 2: Vitest smoke test and a private i18next instance
 
 **Files:**
+
 - Modify: `package.json` (devDeps `vitest@^5.1.2`, `@testing-library/react`, `jsdom`; script `test` = `vitest run`),
   `vite.config.js` (`test: { environment: 'jsdom' }`)
 - Modify: `src/lib/components/LiturgyOfTheDay.jsx`
@@ -88,6 +92,7 @@ in jsdom.
   `src/lib/components/__fixtures__/calendar.json`
 
 **Interfaces:**
+
 - Consumes: Task 1's `vite.config.js`.
 - Produces: the component no longer imports `initReactI18next` and never calls methods on the default `i18next`
   export.
@@ -138,11 +143,13 @@ it('renders two instances in their own locales', async () => {
 ### Task 3: Library build, package shape, regenerated dist, README
 
 **Files:**
+
 - Create: `vite.lib.config.js`
 - Modify: `package.json` (`build` script, `peerDependencies`, `exports`, `main`, `sideEffects`, `files`), `README.md`
 - Regenerate: `dist/` (old `dist/components/**` deleted; new `dist/index.js`, `dist/index.cjs`)
 
 **Interfaces:**
+
 - Consumes: Task 2's component.
 - Produces: `exports: { ".": { "import": "./dist/index.js", "require": "./dist/index.cjs" } }`, `main:
   "./dist/index.cjs"`, `module`/`browser`: `"./dist/index.js"`, `"sideEffects": false`.
