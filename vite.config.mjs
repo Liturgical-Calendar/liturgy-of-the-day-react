@@ -23,4 +23,5 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: mode === 'prod' ? prodServer() : {},
   build: { outDir: 'build' },
+  test: { environment: 'jsdom' },
 }));

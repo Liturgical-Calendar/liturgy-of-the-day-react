@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import i18n from 'i18next';
-import { initReactI18next, useTranslation } from 'react-i18next';
+import i18next from 'i18next';
+import { useTranslation } from 'react-i18next';
 import enRes from './locales/en/translation.json'
 import itRes from './locales/it/translation.json'
 import esRes from './locales/es/translation.json'
@@ -23,14 +23,21 @@ const LitCalAPIURL = `https://litcal.johnromanodorazio.com/api/${endpointVersion
 const highContrast = [ "green", "red", "purple" ];
 const joinClassNames = (class1,classes) => [class1, ...(classes.split(' '))].join(' ').trim();
 
-i18n.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  resources,
-  react: {
-    useSuspense: true,
- },
-});
+// Each component gets its own i18next instance, so it never changes the host app's
+// language or react-i18next default, and several components can use different locales.
+const createI18n = () => {
+  const instance = i18next.createInstance();
+  instance.init({
+    lng: 'en',
+    fallbackLng: 'en',
+    resources,
+    initAsync: false,
+    react: {
+      useSuspense: false,
+    },
+  });
+  return instance;
+};
 
 const LiturgyOfTheDay = ({
   locale                                  = '',
@@ -50,7 +57,8 @@ const LiturgyOfTheDay = ({
   const [error, setError] = useState(null);
   const [dtFormat, setDtFormat] = useState(new Intl.DateTimeFormat('en', { dateStyle: 'full' }));
   const [addDays, setAddDays] = useState(0);
-  const { t } = useTranslation();
+  const [i18n] = useState(createI18n);
+  const { t } = useTranslation('translation', { i18n });
 
 
   const EventColors = ({colors, colorsLcl}) => {

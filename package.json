@@ -26,19 +26,24 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.3.1",
     "i18next": "^26.7.2",
     "i18next-scanner": "^3.1.0",
+    "jsdom": "^31.0.1",
     "react": "^18",
     "react-dom": "^18",
     "react-i18next": "^17.1.13",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "start": "vite",
     "startProd": "vite --mode prod",
     "buildApp": "vite build",
-    "build": "rm -rf dist && NODE_ENV=production babel src/lib --out-dir dist --copy-files"
+    "build": "rm -rf dist && NODE_ENV=production babel src/lib --out-dir dist --copy-files",
+    "test": "vitest run"
   },
   "packageManager": "yarn@4.4.1"
 }
