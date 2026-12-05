@@ -66,7 +66,7 @@ Requires Node 22 (see `.nvmrc`) and Yarn 4 through Corepack (`corepack enable`).
 | Script           | Does                                                                           |
 |------------------|--------------------------------------------------------------------------------|
 | `yarn start`     | Demo page on a Vite dev server                                                 |
-| `yarn startProd` | Demo over HTTPS as `liturgyoftheday.com`, with `certs/server.cert` and `.key`  |
+| `yarn startProd` | Demo on `https://liturgyoftheday.com:3000` with `certs/server.cert` and `.key` |
 | `yarn buildApp`  | Production build of the demo into `build/`                                     |
 | `yarn build`     | Library build into `dist/` (`index.js` ES module, `index.cjs` CommonJS)        |
 | `yarn test`      | Vitest smoke tests                                                             |

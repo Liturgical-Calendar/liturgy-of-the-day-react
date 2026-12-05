@@ -15,6 +15,9 @@ const prodServer = () => {
   }
   return {
     host: 'liturgyoftheday.com',
+    // CRA served this on port 3000; keep the same origin.
+    port: 3000,
+    strictPort: true,
     https: { cert: fs.readFileSync(CERT), key: fs.readFileSync(KEY) },
   };
 };
