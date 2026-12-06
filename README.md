@@ -21,7 +21,8 @@ yarn add liturgy-of-the-day@github:Liturgical-Calendar/liturgy-of-the-day-react
 | `react-i18next` | `>=17`  |
 
 The component uses its own i18next instance: it does not change your app's language or i18next setup, and several
-components on one page can each use a different locale.
+components on one page can each use a different locale. It does not follow your app's language either: without a
+`locale` prop it renders in English.
 
 ## Usage
 
@@ -45,7 +46,7 @@ export default function App() {
 |-------------------------------------------|--------------|-------------------------------------------------------|
 | `nationalCalendar`                        | `''`         | National calendar id, e.g. `USA`                      |
 | `diocesanCalendar`                        | `''`         | Diocesan calendar id; used when no national calendar  |
-| `locale`                                  | `''`         | Display language, e.g. `en`, `it`                     |
+| `locale`                                  | `''`         | Display language, e.g. `en`, `it`; English if empty   |
 | `year`                                    | current year | Calendar year to load                                 |
 | `allowPrevNext`                           | `false`      | Show buttons to move to the previous or next day      |
 | `LiturgicalColorAsBG`                     | `true`       | Use the liturgical color as the background            |
