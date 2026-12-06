@@ -72,15 +72,49 @@ describe('LiturgyOfTheDay', () => {
   });
 
   it('hides the grade of a season Sunday by its event_key even if the API sends one', async () => {
+    // Grade 6 with a visible grade_lcl and grade_display null: only the event_key filter can hide it.
     fetchMock.mockImplementation(async (url) => {
       if (new URL(url).pathname.endsWith('/calendars')) return jsonResponse(calendarsFixture);
       const calendar = calendarFor();
-      calendar.litcal[1].grade_display = null;
+      Object.assign(calendar.litcal[1], { grade: 6, grade_lcl: 'Feast of the Lord', grade_display: null });
       return jsonResponse(calendar);
     });
     render(<LiturgyOfTheDay nationalCalendar="US" locale="en" />);
     await screen.findByText('Second Sunday of Advent');
-    expect(screen.queryByText('celebration with precedence over solemnities')).toBeNull();
+    expect(screen.queryByText('Feast of the Lord')).toBeNull();
+  });
+
+  it('shows no grade when grade_display is an empty string', async () => {
+    fetchMock.mockImplementation(async (url) => {
+      if (new URL(url).pathname.endsWith('/calendars')) return jsonResponse(calendarsFixture);
+      const calendar = calendarFor();
+      calendar.litcal[0].grade_display = '';
+      return jsonResponse(calendar);
+    });
+    render(<LiturgyOfTheDay nationalCalendar="US" locale="en" />);
+    await screen.findByText('Saint Test');
+    expect(screen.queryByText('Memorial')).toBeNull();
+  });
+
+  it('loads the next civil year when the next button crosses 31 December', async () => {
+    // 21:30 on 31 December 2026 in New York, already 1 January 2027 in UTC.
+    vi.setSystemTime(new Date('2027-01-01T02:30:00Z'));
+    fetchMock.mockImplementation(async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname.endsWith('/calendars')) return jsonResponse(calendarsFixture);
+      const calendar = structuredClone(calendarFixture);
+      const event = calendar.litcal[0];
+      calendar.litcal = pathname.endsWith('/2027')
+        ? [{ ...event, event_key: 'NewYearTest', name: 'New Year Test', date: '2027-01-01T00:00:00+00:00' }]
+        : [{ ...event, event_key: 'OldYearTest', name: 'Old Year Test', date: '2026-12-31T00:00:00+00:00' }];
+      return jsonResponse(calendar);
+    });
+    render(<LiturgyOfTheDay nationalCalendar="US" locale="en" allowPrevNext={true} />);
+    await screen.findByText('Old Year Test');
+    fireEvent.click(screen.getByText('>>'));
+    expect(await screen.findByText('New Year Test')).toBeTruthy();
+    const years = fetchMock.mock.calls.map(([url]) => new URL(url).pathname).filter((path) => !path.endsWith('/calendars'));
+    expect(years).toEqual(['/api/v5/calendar/nation/US/2026', '/api/v5/calendar/nation/US/2027']);
   });
 
   it('asks the v5 API for the civil year of the displayed day', async () => {
@@ -114,6 +148,7 @@ describe('LiturgyOfTheDay', () => {
     render(<LiturgyOfTheDay nationalCalendar="US" locale="en" clientKey="" />);
     await screen.findByText('Saint Test');
     expect(calendarRequest().searchParams.has('client_key')).toBe(false);
+    expect(metadataRequest().searchParams.has('client_key')).toBe(false);
   });
 
   it("shows the API's problem detail when the website is blocked", async () => {
