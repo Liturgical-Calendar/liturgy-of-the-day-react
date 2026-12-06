@@ -100,7 +100,13 @@ const LiturgyOfTheDay = ({
   const [dtFormat, setDtFormat] = useState(new Intl.DateTimeFormat('en', { dateStyle: 'full', timeZone: 'UTC' }));
   const [addDays, setAddDays] = useState(0);
   // Without an explicit year, follow the displayed day, so prev/next can cross into another year.
-  const calendarYear = year ?? displayedDay(addDays).year;
+  // On 31 December load the next liturgical year instead (it starts at Advent): it has the day's
+  // own events and the vigil Mass for Mary, Mother of God, which the civil calendar files under
+  // the next year.
+  const shownDay = displayedDay(addDays);
+  const isYearEnd = year === undefined && shownDay.key.endsWith('-12-31');
+  const calendarYear = year ?? (isYearEnd ? shownDay.year + 1 : shownDay.year);
+  const yearType = isYearEnd ? 'LITURGICAL' : 'CIVIL';
   const [i18n] = useState(createI18n);
   const { t } = useTranslation('translation', { i18n });
 
@@ -217,7 +223,7 @@ const LiturgyOfTheDay = ({
     const MetadataURL = buildUrl(apiBaseUrl, '/calendars', { client_key: clientKey });
     // CIVIL: January to December. The API's default liturgical year starts at Advent,
     // so in December it would not contain today.
-    const CalendarURL = buildUrl(apiBaseUrl, calendarPath, { year_type: 'CIVIL', client_key: clientKey });
+    const CalendarURL = buildUrl(apiBaseUrl, calendarPath, { year_type: yearType, client_key: clientKey });
     let cancelled = false;
     Promise.all([
       fetch(MetadataURL, {
@@ -268,7 +274,7 @@ const LiturgyOfTheDay = ({
         setHasError(true);
       });
     return () => { cancelled = true; };
-  }, [locale,nationalCalendar,diocesanCalendar,calendarYear,apiBaseUrl,clientKey]);
+  }, [locale,nationalCalendar,diocesanCalendar,calendarYear,yearType,apiBaseUrl,clientKey]);
 
   if (hasError) {
     return <span>Error: {error.message}</span>;

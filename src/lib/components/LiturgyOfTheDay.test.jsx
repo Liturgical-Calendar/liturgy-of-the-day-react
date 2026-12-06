@@ -96,25 +96,57 @@ describe('LiturgyOfTheDay', () => {
     expect(screen.queryByText('Memorial')).toBeNull();
   });
 
-  it('loads the next civil year when the next button crosses 31 December', async () => {
-    // 21:30 on 31 December 2026 in New York, already 1 January 2027 in UTC.
+  // 21:30 on 31 December 2026 in New York, already 1 January 2027 in UTC. The vigil Mass for
+  // Mary, Mother of God is dated 31 December but belongs to the 2027 civil calendar; the 2027
+  // liturgical year (from Advent 2026) has it together with 31 December's own events.
+  const mockYearEnd = () => {
     vi.setSystemTime(new Date('2027-01-01T02:30:00Z'));
+    const event = calendarFixture.litcal[0];
+    const dec31 = { ...event, event_key: 'StSylvesterTest', name: 'Saint Sylvester Test', date: '2026-12-31T00:00:00+00:00' };
+    const vigil = { ...event, event_key: 'MaryMotherOfGod_vigil', name: 'Vigil Test', date: '2026-12-31T00:00:00+00:00' };
+    const jan1 = { ...event, event_key: 'MaryMotherOfGod', name: 'New Year Test', date: '2027-01-01T00:00:00+00:00' };
+    const calendars = {
+      'LITURGICAL 2027': [dec31, vigil, jan1],
+      'CIVIL 2026': [dec31],
+      'CIVIL 2027': [vigil, jan1],
+    };
     fetchMock.mockImplementation(async (url) => {
-      const { pathname } = new URL(url);
+      const { pathname, searchParams } = new URL(url);
       if (pathname.endsWith('/calendars')) return jsonResponse(calendarsFixture);
       const calendar = structuredClone(calendarFixture);
-      const event = calendar.litcal[0];
-      calendar.litcal = pathname.endsWith('/2027')
-        ? [{ ...event, event_key: 'NewYearTest', name: 'New Year Test', date: '2027-01-01T00:00:00+00:00' }]
-        : [{ ...event, event_key: 'OldYearTest', name: 'Old Year Test', date: '2026-12-31T00:00:00+00:00' }];
+      calendar.litcal = calendars[`${searchParams.get('year_type')} ${pathname.split('/').pop()}`] ?? [];
       return jsonResponse(calendar);
     });
+  };
+  const calendarRequests = () => fetchMock.mock.calls
+    .map(([url]) => new URL(url))
+    .filter((url) => !url.pathname.endsWith('/calendars'))
+    .map((url) => `${url.searchParams.get('year_type')} ${url.pathname}`);
+
+  it("shows 31 December's vigil Mass for 1 January, from the next liturgical year", async () => {
+    mockYearEnd();
+    render(<LiturgyOfTheDay nationalCalendar="US" locale="en" />);
+    expect(await screen.findByText('Saint Sylvester Test')).toBeTruthy();
+    expect(screen.getByText('Vigil Test')).toBeTruthy();
+    expect(screen.queryByText('New Year Test')).toBeNull();
+    expect(calendarRequests()).toEqual(['LITURGICAL /api/v5/calendar/nation/US/2027']);
+  });
+
+  it('loads the next civil year when the next button crosses 31 December', async () => {
+    mockYearEnd();
     render(<LiturgyOfTheDay nationalCalendar="US" locale="en" allowPrevNext={true} />);
-    await screen.findByText('Old Year Test');
+    await screen.findByText('Saint Sylvester Test');
     fireEvent.click(screen.getByText('>>'));
     expect(await screen.findByText('New Year Test')).toBeTruthy();
-    const years = fetchMock.mock.calls.map(([url]) => new URL(url).pathname).filter((path) => !path.endsWith('/calendars'));
-    expect(years).toEqual(['/api/v5/calendar/nation/US/2026', '/api/v5/calendar/nation/US/2027']);
+    expect(screen.queryByText('Vigil Test')).toBeNull();
+    expect(calendarRequests()).toEqual(['LITURGICAL /api/v5/calendar/nation/US/2027', 'CIVIL /api/v5/calendar/nation/US/2027']);
+  });
+
+  it('keeps the civil year given in the year prop on 31 December', async () => {
+    mockYearEnd();
+    render(<LiturgyOfTheDay nationalCalendar="US" locale="en" year={2026} />);
+    await screen.findByText('Saint Sylvester Test');
+    expect(calendarRequests()).toEqual(['CIVIL /api/v5/calendar/nation/US/2026']);
   });
 
   it('asks the v5 API for the civil year of the displayed day', async () => {

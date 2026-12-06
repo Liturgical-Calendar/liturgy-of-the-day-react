@@ -408,7 +408,7 @@ var o = {
 	let [w, T] = t(null), [E, D] = t(!1), [O, k] = t(!1), [A, j] = t(null), [M, N] = t(new Intl.DateTimeFormat("en", {
 		dateStyle: "full",
 		timeZone: "UTC"
-	})), [P, F] = t(0), I = g ?? d(P).year, [L] = t(h), { t: R } = r("translation", { i18n: L }), z = ({ colors: e, colorsLcl: t }) => /* @__PURE__ */ a("div", { children: [/* @__PURE__ */ a("i", { children: [R("liturgical-color"), ": "] }), e.map((e, n) => n === 0 ? /* @__PURE__ */ a("span", { children: [/* @__PURE__ */ i("i", { style: {
+	})), [P, F] = t(0), I = d(P), L = g === void 0 && I.key.endsWith("-12-31"), R = g ?? (L ? I.year + 1 : I.year), z = L ? "LITURGICAL" : "CIVIL", [B] = t(h), { t: V } = r("translation", { i18n: B }), H = ({ colors: e, colorsLcl: t }) => /* @__PURE__ */ a("div", { children: [/* @__PURE__ */ a("i", { children: [V("liturgical-color"), ": "] }), e.map((e, n) => n === 0 ? /* @__PURE__ */ a("span", { children: [/* @__PURE__ */ i("i", { style: {
 		display: "inline-block",
 		height: "1em",
 		width: "1em",
@@ -418,7 +418,7 @@ var o = {
 		verticalAlign: "bottom"
 	} }), t[n]] }, n) : /* @__PURE__ */ a("span", { children: [
 		" ",
-		/* @__PURE__ */ i("i", { children: R("or") }),
+		/* @__PURE__ */ i("i", { children: V("or") }),
 		" ",
 		/* @__PURE__ */ i("i", { style: {
 			display: "inline-block",
@@ -430,7 +430,7 @@ var o = {
 			verticalAlign: "bottom"
 		} }),
 		t[n]
-	] }, n))] }), B = ({ wrapper: e, children: t }) => e(t), V = (e) => {
+	] }, n))] }), U = ({ wrapper: e, children: t }) => e(t), W = (e) => {
 		switch (e.target.id) {
 			case "LitCalPrevBtn":
 				F((e) => e - 1);
@@ -439,14 +439,14 @@ var o = {
 		}
 	};
 	return e(() => {
-		D(!0), k(!1), j(null), n && (L.changeLanguage(Intl.getCanonicalLocales(n)), N(new Intl.DateTimeFormat(Intl.getCanonicalLocales(n), {
+		D(!0), k(!1), j(null), n && (B.changeLanguage(Intl.getCanonicalLocales(n)), N(new Intl.DateTimeFormat(Intl.getCanonicalLocales(n), {
 			dateStyle: "full",
 			timeZone: "UTC"
 		})));
 		let e = "/calendar", t = {};
-		o === "" ? u === "" ? (e = `/calendar/${I}`, n && (t["Accept-Language"] = n)) : e = `/calendar/diocese/${encodeURIComponent(u)}/${I}` : e = `/calendar/nation/${encodeURIComponent(o)}/${I}`;
+		o === "" ? u === "" ? (e = `/calendar/${R}`, n && (t["Accept-Language"] = n)) : e = `/calendar/diocese/${encodeURIComponent(u)}/${R}` : e = `/calendar/nation/${encodeURIComponent(o)}/${R}`;
 		let r = f(_, "/calendars", { client_key: v }), i = f(_, e, {
-			year_type: "CIVIL",
+			year_type: z,
 			client_key: v
 		}), a = !1;
 		return Promise.all([fetch(r, {
@@ -463,11 +463,11 @@ var o = {
 				if (e.hasOwnProperty("litcal_metadata")) {
 					let { litcal_metadata: t } = e, { national_calendars_keys: n, diocesan_calendars_keys: r } = t;
 					if (o && !n.includes(o)) {
-						let e = R("propError", { prop: "nationalCalendar" });
+						let e = V("propError", { prop: "nationalCalendar" });
 						j({ message: e + " " + n.join(" | ") }), k(!0);
 					}
 					if (u && !r.includes(u)) {
-						let e = R("propError", { prop: "diocesanCalendar" });
+						let e = V("propError", { prop: "diocesanCalendar" });
 						j({ message: e + " " + r.join(" | ") }), k(!0);
 					}
 				} else Array.isArray(e.litcal) && T(e.litcal);
@@ -481,7 +481,8 @@ var o = {
 		n,
 		o,
 		u,
-		I,
+		R,
+		z,
 		_,
 		v
 	]), O ? /* @__PURE__ */ a("span", { children: ["Error: ", A.message] }) : E || w === null ? /* @__PURE__ */ i("span", { children: "Loading..." }) : /* @__PURE__ */ a("div", {
@@ -495,14 +496,14 @@ var o = {
 				b && /* @__PURE__ */ i("button", {
 					id: "LitCalPrevBtn",
 					className: m("LitCalPrevBtn", x),
-					onClick: V,
+					onClick: W,
 					children: "<<"
 				}),
-				/* @__PURE__ */ i("h1", { children: R("Liturgy-of-the-Day") }),
+				/* @__PURE__ */ i("h1", { children: V("Liturgy-of-the-Day") }),
 				b && /* @__PURE__ */ i("button", {
 					id: "LitCalNextBtn",
 					className: m("LitCalNextBtn", S),
-					onClick: V,
+					onClick: W,
 					children: ">>"
 				})
 			]
@@ -513,12 +514,12 @@ var o = {
 				children: [/* @__PURE__ */ a("h2", {
 					className: m("LiturgyOfTheDayTitle", r),
 					children: [
-						R("liturgy-of"),
+						V("liturgy-of"),
 						" ",
 						M.format(g.utcDate)
 					]
 				}), _.map((e, t) => {
-					let n = e.grade < 7 ? e.grade_lcl : "", r = l.some((t) => t.test(e.event_key ?? "")), d = r ? "" : typeof e.grade_display == "string" ? e.grade_display : r ? "" : /* @__PURE__ */ i(B, {
+					let n = e.grade < 7 ? e.grade_lcl : "", r = l.some((t) => t.test(e.event_key ?? "")), d = r ? "" : typeof e.grade_display == "string" ? e.grade_display : r ? "" : /* @__PURE__ */ i(U, {
 						wrapper: (t) => {
 							switch (e.grade) {
 								case 0:
@@ -543,7 +544,7 @@ var o = {
 							}),
 							/* @__PURE__ */ a("div", {
 								className: m("LiturgyOfTheDayGrade", u),
-								children: [d, !h && /* @__PURE__ */ i(z, {
+								children: [d, !h && /* @__PURE__ */ i(H, {
 									colors: e.color,
 									colorsLcl: e.color_lcl
 								})]
