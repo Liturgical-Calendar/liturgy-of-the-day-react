@@ -7,6 +7,7 @@ import esRes from './locales/es/translation.json'
 import deRes from './locales/de/translation.json'
 import frRes from './locales/fr/translation.json'
 import ptRes from './locales/pt/translation.json'
+import { CLIENT_KEY } from '../clientKey'
 
 const resources = {
   en: { translation: enRes },
@@ -17,10 +18,49 @@ const resources = {
   pt: { translation: ptRes }
 }
 
-const endpointVersion = "dev"; //could also be 'dev'...
-const MetadataURL = `https://litcal.johnromanodorazio.com/api/${endpointVersion}/calendars`;
-const LitCalAPIURL = `https://litcal.johnromanodorazio.com/api/${endpointVersion}/calendar`;
+// The stable, versioned API. Sites can point at staging or a local API with the apiBaseUrl prop.
+export const DEFAULT_API_BASE_URL = 'https://litcal.johnromanodorazio.com/api/v5';
 const highContrast = [ "green", "red", "purple" ];
+
+// Season Sundays show no grade.
+const filterTagsDisplayGrade = [
+  /^OrdSunday[0-9]{1,2}(_vigil)?$/,
+  /^Advent[1-4](_vigil)?$/,
+  /^Lent[1-5](_vigil)?$/,
+  /^Easter[1-7](_vigil)?$/
+];
+
+const pad = (n) => String(n).padStart(2, '0');
+
+// The liturgy of the day is the visitor's own calendar day. The API gives each event's day as
+// UTC midnight in RFC 3339 ("2026-12-06T00:00:00+00:00"), so compare calendar days as strings.
+const displayedDay = (dateDiff) => {
+  const local = new Date();
+  local.setDate(local.getDate() + dateDiff);
+  const y = local.getFullYear(), m = local.getMonth() + 1, d = local.getDate();
+  return { year: y, key: `${y}-${pad(m)}-${pad(d)}`, utcDate: new Date(Date.UTC(y, m - 1, d)) };
+};
+
+const buildUrl = (base, path, params) => {
+  const url = new URL(base.replace(/\/+$/, '') + path);
+  Object.entries(params).forEach(([name, value]) => { if (value) url.searchParams.set(name, value); });
+  return url.toString();
+};
+
+// Errors come back as application/problem+json; show its detail.
+const readJson = async (response) => {
+  if (response.ok) {
+    return response.json();
+  }
+  let message = `The Liturgical Calendar API answered with status ${response.status}.`;
+  try {
+    const problem = await response.json();
+    message = problem.detail || problem.title || message;
+  } catch {
+    // Not JSON: keep the status message.
+  }
+  throw new Error(message);
+};
 const joinClassNames = (class1,classes) => [class1, ...(classes.split(' '))].join(' ').trim();
 
 // Each component gets its own i18next instance, so it never changes the host app's
@@ -43,7 +83,9 @@ const LiturgyOfTheDay = ({
   locale                                  = '',
   nationalCalendar                        = '',
   diocesanCalendar                        = '',
-  year                                    = new Date().getUTCFullYear(),
+  year                                    = undefined,
+  apiBaseUrl                              = DEFAULT_API_BASE_URL,
+  clientKey                               = CLIENT_KEY,
   LiturgyOfTheDayOuterClassnames          = '',
   allowPrevNext                           = false,
   LiturgyOfTheDayPrevBtnClassnames        = '',
@@ -55,8 +97,10 @@ const LiturgyOfTheDay = ({
   const [loading, setLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [error, setError] = useState(null);
-  const [dtFormat, setDtFormat] = useState(new Intl.DateTimeFormat('en', { dateStyle: 'full' }));
+  const [dtFormat, setDtFormat] = useState(new Intl.DateTimeFormat('en', { dateStyle: 'full', timeZone: 'UTC' }));
   const [addDays, setAddDays] = useState(0);
+  // Without an explicit year, follow the displayed day, so prev/next can cross into another year.
+  const calendarYear = year ?? displayedDay(addDays).year;
   const [i18n] = useState(createI18n);
   const { t } = useTranslation('translation', { i18n });
 
@@ -80,13 +124,6 @@ const LiturgyOfTheDay = ({
 
   const GradeWrapper = ({ wrapper, children }) => wrapper(children);
 
-  const filterTagsDisplayGrade = [
-    /OrdSunday[0-9]{1,2}(_vigil){0,1}/,
-    /Advent[1-4](_vigil){0,1}/,
-    /Lent[1-5](_vigil){0,1}/,
-    /Easter[1-7](_vigil){0,1}/
-  ];
-
   const handleLitCalBtn = ev => {
     switch(ev.target.id) {
       case 'LitCalPrevBtn':
@@ -107,20 +144,19 @@ const LiturgyOfTheDay = ({
       LiturgyOfTheDayLiturgicalYearClassnames = '',
       LiturgicalColorAsBG                     = true
     } = liturgyOfTheDayProps;
-    let newDate = new Date();
-    newDate.setDate(newDate.getDate() + dateDiff);
-    newDate.setUTCHours(0,0,0,0);
-    const timestamp = newDate.getTime() / 1000;
-    //key === key is superfluous, it just prevents CodeFactor from complaining about the unused key variable
-    let children = Object.entries(litCalData).filter(([key, value]) => parseInt(value.date) === timestamp && key === key );
+    const day = displayedDay(dateDiff);
+    const children = litCalData.filter(eventData => typeof eventData.date === 'string' && eventData.date.slice(0, 10) === day.key);
     return (
       <div className="LiturgyOfTheDayFestivitiesCollection">
-      <h2 className={joinClassNames('LiturgyOfTheDayTitle',LiturgyOfTheDayTitleClassnames)}>{t('liturgy-of')} {dtFormat.format(newDate)}</h2>
-      {children.map(([tag, eventData],i) => {
+      <h2 className={joinClassNames('LiturgyOfTheDayTitle',LiturgyOfTheDayTitleClassnames)}>{t('liturgy-of')} {dtFormat.format(day.utcDate)}</h2>
+      {children.map((eventData,i) => {
         const lclzdGrade = eventData.grade < 7 ? eventData.grade_lcl : '';
-        let isSundayOrdAdvLentEaster = filterTagsDisplayGrade.some(pattern => pattern.test(tag));
-        const eventDataGrade  = eventData.display_grade !== ''
-          ? eventData.display_grade
+        const isSundayOrdAdvLentEaster = filterTagsDisplayGrade.some(pattern => pattern.test(eventData.event_key ?? ''));
+        // grade_display: null → show the computed grade; '' → show none; any other text → show it.
+        const eventDataGrade  = isSundayOrdAdvLentEaster
+          ? ''
+          : typeof eventData.grade_display === 'string'
+          ? eventData.grade_display
           : (!isSundayOrdAdvLentEaster
             ?
               <GradeWrapper wrapper={children => {
@@ -157,20 +193,32 @@ const LiturgyOfTheDay = ({
 
   useEffect(() => {
     setLoading(true);
+    setHasError(false);
+    setError(null);
     if(locale) {
       i18n.changeLanguage(Intl.getCanonicalLocales(locale));
-      setDtFormat(new Intl.DateTimeFormat(Intl.getCanonicalLocales(locale), { dateStyle: 'full' }));
+      setDtFormat(new Intl.DateTimeFormat(Intl.getCanonicalLocales(locale), { dateStyle: 'full', timeZone: 'UTC' }));
     }
-    let CalendarURL = LitCalAPIURL;
+    let calendarPath = '/calendar';
     let CalendarURLHeaders = {};
     if (nationalCalendar !== '') {
-      CalendarURL = `${LitCalAPIURL}/nation/${nationalCalendar}/${year}`;
+      calendarPath = `/calendar/nation/${encodeURIComponent(nationalCalendar)}/${calendarYear}`;
     }
     else if (diocesanCalendar !== '') {
-      CalendarURL = `${LitCalAPIURL}/diocese/${diocesanCalendar}/${year}`;
+      calendarPath = `/calendar/diocese/${encodeURIComponent(diocesanCalendar)}/${calendarYear}`;
     } else {
-      CalendarURLHeaders['Accept-Language'] = locale;
+      calendarPath = `/calendar/${calendarYear}`;
+      if (locale) {
+        CalendarURLHeaders['Accept-Language'] = locale;
+      }
     }
+    // The client key is public: it goes in the query string (no CORS preflight), never in X-Api-Key,
+    // which is for secret keys. The browser's Origin tells the API which website is calling.
+    const MetadataURL = buildUrl(apiBaseUrl, '/calendars', { client_key: clientKey });
+    // CIVIL: January to December. The API's default liturgical year starts at Advent,
+    // so in December it would not contain today.
+    const CalendarURL = buildUrl(apiBaseUrl, calendarPath, { year_type: 'CIVIL', client_key: clientKey });
+    let cancelled = false;
     Promise.all([
       fetch(MetadataURL, {
         method: "GET",
@@ -186,14 +234,12 @@ const LiturgyOfTheDay = ({
         }
       })
     ])
-      .then((responses) => {
-        return Promise.all(responses.map((response) => { if(response.ok) { return response.json(); } else { throw new Error(); } }));
-      })
+      .then((responses) => Promise.all(responses.map(readJson)))
       .then((dataArray) => {
+        if (cancelled) return;
         setLoading(false);
         dataArray.forEach((data) => {
             if (data.hasOwnProperty("litcal_metadata")) {
-              //setMetadata(data.litcal_metadata);
               const { litcal_metadata } = data;
               const { national_calendars_keys, diocesan_calendars_keys } = litcal_metadata;
               if( nationalCalendar && !national_calendars_keys.includes( nationalCalendar ) ) {
@@ -207,25 +253,22 @@ const LiturgyOfTheDay = ({
                 setHasError(true);
               }
             }
-            else if(data.hasOwnProperty("litcal")) {
+            else if(Array.isArray(data.litcal)) {
               setLitCal(data.litcal);
             }
-          },
-          (error) => {
-            setError(error);
-            setHasError(true);
           }
         );
       })
       .catch((error) => {
-        if(error.message === 'Failed to fetch'){
-          setError({'message' : 'You must first register the domain on which you are using the Liturgy of the Day component. Please contact the owner of the Liturgy of the Day API (priest[at]johnromanodorazio.com).'});
-        } else {
-          setError(error);
-        }
+        if (cancelled) return;
+        // fetch() rejects with a TypeError when the API cannot be reached at all.
+        setError(error instanceof TypeError
+          ? { message: 'The Liturgical Calendar API could not be reached.' }
+          : error);
         setHasError(true);
       });
-  }, [locale,nationalCalendar,diocesanCalendar,year]);
+    return () => { cancelled = true; };
+  }, [locale,nationalCalendar,diocesanCalendar,calendarYear,apiBaseUrl,clientKey]);
 
   if (hasError) {
     return <span>Error: {error.message}</span>;
