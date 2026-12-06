@@ -2,6 +2,7 @@
   "name": "liturgy-of-the-day",
   "version": "0.1.0",
   "description": "Liturgy of the Day component",
+  "type": "module",
   "keywords": [
     "react",
     "liturgy",
@@ -9,8 +10,16 @@
     "saint"
   ],
   "author": "John R. D'Orazio <priest@johnromanodorazio.com> (https://litcal.johnromanodorazio.com)",
-  "browser": "dist/index.js",
-  "module": "dist/index.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "browser": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "sideEffects": false,
   "files": [
     "dist",
     "README.md"
@@ -25,47 +34,31 @@
     "email": "priest@johnromanodorazio.com"
   },
   "license": "Apache-2.0",
-  "dependencies": {
-    "@babel/polyfill": "^7.12.1",
-    "i18next": "^26.7.2",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
-    "react-i18next": "^17.1.13",
-    "react-scripts": "^5.0.0"
+  "peerDependencies": {
+    "i18next": ">=26",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "react-i18next": ">=17"
   },
   "devDependencies": {
-    "@babel/cli": "^7.29.17",
-    "@babel/core": "^7.29.17",
-    "@babel/preset-env": "^7.29.17",
-    "@babel/preset-react": "^7.29.17",
-    "@babel/runtime": "^7.29.17",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "i18next": "^26.7.2",
     "i18next-scanner": "^3.1.0",
-    "typescript": "4.6.3"
+    "jsdom": "^31.0.1",
+    "react": "^18",
+    "react-dom": "^18",
+    "react-i18next": "^17.1.13",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "scripts": {
-    "startProd": "HTTPS=true&&SSL_CRT_FILE=certs/server.cert&&SSL_KEY_FILE=certs/server.key&&HOST=liturgyoftheday.com react-scripts start",
-    "start": "react-scripts start",
-    "buildApp": "react-scripts build",
-    "build": "rm -rf dist && NODE_ENV=production babel src/lib --out-dir dist --copy-files",
-    "test": "react-scripts test --env=jsdom",
-    "eject": "react-scripts eject"
-  },
-  "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 11",
-    "not op_mini all"
-  ],
-  "resolutions": {
-    "@tootallnate/once@npm:1": "^2.0.1",
-    "resolve-url-loader@npm:^4.0.0": "^5.0.0",
-    "serialize-javascript@npm:^4.0.0": "^7.1.5",
-    "serialize-javascript@npm:^6.0.0": "^7.1.5",
-    "serialize-javascript@npm:^6.0.1": "^7.1.5",
-    "svgo@npm:^1.2.2": "^2.8.4",
-    "underscore@npm:1.13.6": "^1.13.8",
-    "uuid@npm:^8.3.2": "^11.1.1",
-    "websocket-driver@npm:^0.7.4": "^0.8.3"
+    "start": "vite",
+    "startProd": "vite --mode prod",
+    "buildApp": "vite build",
+    "build": "vite build --config vite.lib.config.mjs",
+    "test": "vitest run"
   },
   "packageManager": "yarn@4.4.1"
 }
