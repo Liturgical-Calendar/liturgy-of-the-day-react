@@ -63,7 +63,8 @@ export default function App() {
 | `LiturgyOfTheDayLiturgicalYearClassnames` | `''`         | Extra classes for the liturgical year cycle           |
 
 The component shows the visitor's own calendar day. It loads the civil year (January to December) of that day from
-`https://litcal.johnromanodorazio.com/api/v5`; pass `apiBaseUrl` to use another API, such as staging
+`https://litcal.johnromanodorazio.com/api/v5`. On 31 December it loads the next liturgical year instead, which also
+holds the evening's vigil Mass for Mary, Mother of God; with an explicit `year` it always loads that civil year. Pass `apiBaseUrl` to use another API, such as staging
 (`https://litcal.johnromanodorazio.com/api/dev`) or a local one (`http://localhost:8000`).
 
 ### Client key
