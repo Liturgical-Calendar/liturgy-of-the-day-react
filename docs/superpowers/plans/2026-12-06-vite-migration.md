@@ -7,7 +7,7 @@
 isolate the component's i18next instance.
 
 **Architecture:** One `vite.config.js` serves and builds the demo (root `index.html` → `src/index.jsx`); a separate
-`vite.lib.config.js` builds `src/lib/index.js` into `dist/` with React and i18next external. Vitest runs one smoke test
+`vite.lib.config.mjs` builds `src/lib/index.js` into `dist/` with React and i18next external. Vitest runs one smoke test
 in jsdom.
 
 **Tech Stack:** Vite 8, `@vitejs/plugin-react` 6, Vitest 5, `@testing-library/react`, jsdom, Yarn 4 (PnP), Node 22.
@@ -144,7 +144,7 @@ it('renders two instances in their own locales', async () => {
 
 **Files:**
 
-- Create: `vite.lib.config.js`
+- Create: `vite.lib.config.mjs`
 - Modify: `package.json` (`build` script, `peerDependencies`, `exports`, `main`, `sideEffects`, `files`), `README.md`
 - Regenerate: `dist/` (old `dist/components/**` deleted; new `dist/index.js`, `dist/index.cjs`)
 
@@ -154,10 +154,10 @@ it('renders two instances in their own locales', async () => {
 - Produces: `exports: { ".": { "import": "./dist/index.js", "require": "./dist/index.cjs" } }`, `main:
   "./dist/index.cjs"`, `module`/`browser`: `"./dist/index.js"`, `"sideEffects": false`.
 
-- [ ] **Step 1:** `vite.lib.config.js`: `build.lib = { entry: 'src/lib/index.js', formats: ['es','cjs'], fileName:
+- [ ] **Step 1:** `vite.lib.config.mjs`: `build.lib = { entry: 'src/lib/index.js', formats: ['es','cjs'], fileName:
   (f) => f === 'es' ? 'index.js' : 'index.cjs' }`, `build.outDir: 'dist'`, `emptyOutDir: true`,
   `rollupOptions.external`: `react`, `react-dom`, `react/jsx-runtime`, `i18next`, `react-i18next`. Script `build` =
-  `vite build --config vite.lib.config.js`.
+  `vite build --config vite.lib.config.mjs`.
 - [ ] **Step 2:** Add `peerDependencies` with the Global Constraints ranges (keep the same packages in
   devDependencies). Add `exports`, `main`, `sideEffects`.
 - [ ] **Step 3:** `corepack yarn build`. Expected: exactly `dist/index.js` and `dist/index.cjs`.

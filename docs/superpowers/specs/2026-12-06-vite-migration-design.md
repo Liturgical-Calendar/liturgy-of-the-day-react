@@ -60,7 +60,7 @@ removed if empty afterwards.
 | `start`     | `vite`: demo dev server                                                            |
 | `startProd` | `vite --mode prod`: HTTPS on `liturgyoftheday.com`, certificates from `certs/`     |
 | `buildApp`  | `vite build`: demo build into `build/` (already gitignored)                        |
-| `build`     | `vite build --config vite.lib.config.js`: library build into `dist/`               |
+| `build`     | `vite build --config vite.lib.config.mjs`: library build into `dist/`              |
 | `test`      | `vitest run`                                                                       |
 | `i18n`      | `i18next-scanner` (unchanged tool, if a script for it is added)                    |
 
