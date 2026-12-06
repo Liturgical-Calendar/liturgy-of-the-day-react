@@ -5,7 +5,7 @@ export default function App() {
   return (
     <div className="App">
       <LiturgyOfTheDay
-        nationalCalendar="USA"
+        nationalCalendar="US"
         locale="en"
         LiturgyOfTheDayOuterClassnames="border rounded"
         LiturgicalColorAsBG={false}

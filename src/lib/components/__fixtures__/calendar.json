@@ -1,14 +1,38 @@
 {
-  "litcal": {
-    "TestEvent": {
+  "litcal": [
+    {
+      "event_key": "StTest",
       "name": "Saint Test",
-      "date": 0,
+      "date": "2026-01-01T00:00:00+00:00",
       "grade": 3,
       "grade_lcl": "Memorial",
-      "display_grade": "",
+      "grade_display": null,
       "color": ["white"],
       "color_lcl": ["white"],
       "common_lcl": ""
+    },
+    {
+      "event_key": "Advent2",
+      "name": "Second Sunday of Advent",
+      "date": "2026-01-01T00:00:00+00:00",
+      "grade": 7,
+      "grade_lcl": "celebration with precedence over solemnities",
+      "grade_display": "",
+      "color": ["purple"],
+      "color_lcl": ["purple"],
+      "common_lcl": "",
+      "liturgical_year": "YEAR B"
+    },
+    {
+      "event_key": "StTomorrow",
+      "name": "Saint Tomorrow",
+      "date": "2026-01-02T00:00:00+00:00",
+      "grade": 4,
+      "grade_lcl": "Feast",
+      "grade_display": "National Holiday",
+      "color": ["red"],
+      "color_lcl": ["red"],
+      "common_lcl": "Proper"
     }
-  }
+  ]
 }

@@ -364,11 +364,38 @@ var o = {
 		purple: "",
 		pink: ""
 	} }
-}, s = "dev", c = `https://litcal.johnromanodorazio.com/api/${s}/calendars`, l = `https://litcal.johnromanodorazio.com/api/${s}/calendar`, u = [
+}, s = "https://litcal.johnromanodorazio.com/api/v5", c = [
 	"green",
 	"red",
 	"purple"
-], d = (e, t) => [e, ...t.split(" ")].join(" ").trim(), f = () => {
+], l = [
+	/^OrdSunday[0-9]{1,2}(_vigil)?$/,
+	/^Advent[1-4](_vigil)?$/,
+	/^Lent[1-5](_vigil)?$/,
+	/^Easter[1-7](_vigil)?$/
+], u = (e) => String(e).padStart(2, "0"), d = (e) => {
+	let t = /* @__PURE__ */ new Date();
+	t.setDate(t.getDate() + e);
+	let n = t.getFullYear(), r = t.getMonth() + 1, i = t.getDate();
+	return {
+		year: n,
+		key: `${n}-${u(r)}-${u(i)}`,
+		utcDate: new Date(Date.UTC(n, r - 1, i))
+	};
+}, f = (e, t, n) => {
+	let r = new URL(e.replace(/\/+$/, "") + t);
+	return Object.entries(n).forEach(([e, t]) => {
+		t && r.searchParams.set(e, t);
+	}), r.toString();
+}, p = async (e) => {
+	if (e.ok) return e.json();
+	let t = `The Liturgical Calendar API answered with status ${e.status}.`;
+	try {
+		let n = await e.json();
+		t = n.detail || n.title || t;
+	} catch {}
+	throw Error(t);
+}, m = (e, t) => [e, ...t.split(" ")].join(" ").trim(), h = () => {
 	let e = n.createInstance();
 	return e.init({
 		lng: "en",
@@ -377,8 +404,11 @@ var o = {
 		initAsync: !1,
 		react: { useSuspense: !1 }
 	}), e;
-}, p = ({ locale: n = "", nationalCalendar: o = "", diocesanCalendar: s = "", year: p = (/* @__PURE__ */ new Date()).getUTCFullYear(), LiturgyOfTheDayOuterClassnames: m = "", allowPrevNext: h = !1, LiturgyOfTheDayPrevBtnClassnames: g = "", LiturgyOfTheDayNextBtnClassnames: _ = "", ...v }) => {
-	let [y, b] = t(null), [x, S] = t(!1), [C, w] = t(!1), [T, E] = t(null), [D, O] = t(new Intl.DateTimeFormat("en", { dateStyle: "full" })), [k, A] = t(0), [j] = t(f), { t: M } = r("translation", { i18n: j }), N = ({ colors: e, colorsLcl: t }) => /* @__PURE__ */ a("div", { children: [/* @__PURE__ */ a("i", { children: [M("liturgical-color"), ": "] }), e.map((e, n) => n === 0 ? /* @__PURE__ */ a("span", { children: [/* @__PURE__ */ i("i", { style: {
+}, g = ({ locale: n = "", nationalCalendar: o = "", diocesanCalendar: u = "", year: g = void 0, apiBaseUrl: _ = s, clientKey: v = "", LiturgyOfTheDayOuterClassnames: y = "", allowPrevNext: b = !1, LiturgyOfTheDayPrevBtnClassnames: x = "", LiturgyOfTheDayNextBtnClassnames: S = "", ...C }) => {
+	let [w, T] = t(null), [E, D] = t(!1), [O, k] = t(!1), [A, j] = t(null), [M, N] = t(new Intl.DateTimeFormat("en", {
+		dateStyle: "full",
+		timeZone: "UTC"
+	})), [P, F] = t(0), I = g ?? d(P).year, [L] = t(h), { t: R } = r("translation", { i18n: L }), z = ({ colors: e, colorsLcl: t }) => /* @__PURE__ */ a("div", { children: [/* @__PURE__ */ a("i", { children: [R("liturgical-color"), ": "] }), e.map((e, n) => n === 0 ? /* @__PURE__ */ a("span", { children: [/* @__PURE__ */ i("i", { style: {
 		display: "inline-block",
 		height: "1em",
 		width: "1em",
@@ -388,7 +418,7 @@ var o = {
 		verticalAlign: "bottom"
 	} }), t[n]] }, n) : /* @__PURE__ */ a("span", { children: [
 		" ",
-		/* @__PURE__ */ i("i", { children: M("or") }),
+		/* @__PURE__ */ i("i", { children: R("or") }),
 		" ",
 		/* @__PURE__ */ i("i", { style: {
 			display: "inline-block",
@@ -400,141 +430,141 @@ var o = {
 			verticalAlign: "bottom"
 		} }),
 		t[n]
-	] }, n))] }), P = ({ wrapper: e, children: t }) => e(t), F = [
-		/OrdSunday[0-9]{1,2}(_vigil){0,1}/,
-		/Advent[1-4](_vigil){0,1}/,
-		/Lent[1-5](_vigil){0,1}/,
-		/Easter[1-7](_vigil){0,1}/
-	], I = (e) => {
+	] }, n))] }), B = ({ wrapper: e, children: t }) => e(t), V = (e) => {
 		switch (e.target.id) {
 			case "LitCalPrevBtn":
-				A((e) => e - 1);
+				F((e) => e - 1);
 				break;
-			case "LitCalNextBtn": A((e) => e + 1);
+			case "LitCalNextBtn": F((e) => e + 1);
 		}
 	};
 	return e(() => {
-		S(!0), n && (j.changeLanguage(Intl.getCanonicalLocales(n)), O(new Intl.DateTimeFormat(Intl.getCanonicalLocales(n), { dateStyle: "full" })));
-		let e = l, t = {};
-		o === "" ? s === "" ? t["Accept-Language"] = n : e = `${l}/diocese/${s}/${p}` : e = `${l}/nation/${o}/${p}`, Promise.all([fetch(c, {
+		D(!0), k(!1), j(null), n && (L.changeLanguage(Intl.getCanonicalLocales(n)), N(new Intl.DateTimeFormat(Intl.getCanonicalLocales(n), {
+			dateStyle: "full",
+			timeZone: "UTC"
+		})));
+		let e = "/calendar", t = {};
+		o === "" ? u === "" ? (e = `/calendar/${I}`, n && (t["Accept-Language"] = n)) : e = `/calendar/diocese/${encodeURIComponent(u)}/${I}` : e = `/calendar/nation/${encodeURIComponent(o)}/${I}`;
+		let r = f(_, "/calendars", { client_key: v }), i = f(_, e, {
+			year_type: "CIVIL",
+			client_key: v
+		}), a = !1;
+		return Promise.all([fetch(r, {
 			method: "GET",
 			headers: { Accept: "application/json" }
-		}), fetch(e, {
+		}), fetch(i, {
 			method: "GET",
 			headers: {
 				Accept: "application/json",
 				...t
 			}
-		})]).then((e) => Promise.all(e.map((e) => {
-			if (e.ok) return e.json();
-			throw Error();
-		}))).then((e) => {
-			S(!1), e.forEach((e) => {
+		})]).then((e) => Promise.all(e.map(p))).then((e) => {
+			a || (D(!1), e.forEach((e) => {
 				if (e.hasOwnProperty("litcal_metadata")) {
 					let { litcal_metadata: t } = e, { national_calendars_keys: n, diocesan_calendars_keys: r } = t;
 					if (o && !n.includes(o)) {
-						let e = M("propError", { prop: "nationalCalendar" });
-						E({ message: e + " " + n.join(" | ") }), w(!0);
+						let e = R("propError", { prop: "nationalCalendar" });
+						j({ message: e + " " + n.join(" | ") }), k(!0);
 					}
-					if (s && !r.includes(s)) {
-						let e = M("propError", { prop: "diocesanCalendar" });
-						E({ message: e + " " + r.join(" | ") }), w(!0);
+					if (u && !r.includes(u)) {
+						let e = R("propError", { prop: "diocesanCalendar" });
+						j({ message: e + " " + r.join(" | ") }), k(!0);
 					}
-				} else e.hasOwnProperty("litcal") && b(e.litcal);
-			}, (e) => {
-				E(e), w(!0);
-			});
+				} else Array.isArray(e.litcal) && T(e.litcal);
+			}));
 		}).catch((e) => {
-			e.message === "Failed to fetch" ? E({ message: "You must first register the domain on which you are using the Liturgy of the Day component. Please contact the owner of the Liturgy of the Day API (priest[at]johnromanodorazio.com)." }) : E(e), w(!0);
-		});
+			a || (j(e instanceof TypeError ? { message: "The Liturgical Calendar API could not be reached." } : e), k(!0));
+		}), () => {
+			a = !0;
+		};
 	}, [
 		n,
 		o,
-		s,
-		p
-	]), C ? /* @__PURE__ */ a("span", { children: ["Error: ", T.message] }) : x || y === null ? /* @__PURE__ */ i("span", { children: "Loading..." }) : /* @__PURE__ */ a("div", {
-		className: d("LiturgyOfTheDayOuter", m),
+		u,
+		I,
+		_,
+		v
+	]), O ? /* @__PURE__ */ a("span", { children: ["Error: ", A.message] }) : E || w === null ? /* @__PURE__ */ i("span", { children: "Loading..." }) : /* @__PURE__ */ a("div", {
+		className: m("LiturgyOfTheDayOuter", y),
 		children: [/* @__PURE__ */ a("div", {
 			style: {
 				display: "flex",
 				justifyContent: "space-between"
 			},
 			children: [
-				h && /* @__PURE__ */ i("button", {
+				b && /* @__PURE__ */ i("button", {
 					id: "LitCalPrevBtn",
-					className: d("LitCalPrevBtn", g),
-					onClick: I,
+					className: m("LitCalPrevBtn", x),
+					onClick: V,
 					children: "<<"
 				}),
-				/* @__PURE__ */ i("h1", { children: M("Liturgy-of-the-Day") }),
-				h && /* @__PURE__ */ i("button", {
+				/* @__PURE__ */ i("h1", { children: R("Liturgy-of-the-Day") }),
+				b && /* @__PURE__ */ i("button", {
 					id: "LitCalNextBtn",
-					className: d("LitCalNextBtn", _),
-					onClick: I,
+					className: m("LitCalNextBtn", S),
+					onClick: V,
 					children: ">>"
 				})
 			]
 		}), /* @__PURE__ */ i(({ litCalData: e, dateDiff: t, liturgyOfTheDayProps: n }) => {
-			let { LiturgyOfTheDayTitleClassnames: r = "", LiturgyOfTheDayInnerClassnames: o = "", LiturgyOfTheDayFestivityNameClassnames: s = "", LiturgyOfTheDayGradeClassnames: c = "", LiturgyOfTheDayCommonClassnames: l = "", LiturgyOfTheDayLiturgicalYearClassnames: f = "", LiturgicalColorAsBG: p = !0 } = n, m = /* @__PURE__ */ new Date();
-			m.setDate(m.getDate() + t), m.setUTCHours(0, 0, 0, 0);
-			let h = m.getTime() / 1e3, g = Object.entries(e).filter(([e, t]) => parseInt(t.date) === h && e === e);
+			let { LiturgyOfTheDayTitleClassnames: r = "", LiturgyOfTheDayInnerClassnames: o = "", LiturgyOfTheDayFestivityNameClassnames: s = "", LiturgyOfTheDayGradeClassnames: u = "", LiturgyOfTheDayCommonClassnames: f = "", LiturgyOfTheDayLiturgicalYearClassnames: p = "", LiturgicalColorAsBG: h = !0 } = n, g = d(t), _ = e.filter((e) => typeof e.date == "string" && e.date.slice(0, 10) === g.key);
 			return /* @__PURE__ */ a("div", {
 				className: "LiturgyOfTheDayFestivitiesCollection",
 				children: [/* @__PURE__ */ a("h2", {
-					className: d("LiturgyOfTheDayTitle", r),
+					className: m("LiturgyOfTheDayTitle", r),
 					children: [
-						M("liturgy-of"),
+						R("liturgy-of"),
 						" ",
-						D.format(m)
+						M.format(g.utcDate)
 					]
-				}), g.map(([e, t], n) => {
-					let r = t.grade < 7 ? t.grade_lcl : "", m = F.some((t) => t.test(e)), h = t.display_grade === "" ? m ? "" : /* @__PURE__ */ i(P, {
-						wrapper: (e) => {
-							switch (t.grade) {
+				}), _.map((e, t) => {
+					let n = e.grade < 7 ? e.grade_lcl : "", r = l.some((t) => t.test(e.event_key ?? "")), d = r ? "" : typeof e.grade_display == "string" ? e.grade_display : r ? "" : /* @__PURE__ */ i(B, {
+						wrapper: (t) => {
+							switch (e.grade) {
 								case 0:
-								case 1: return /* @__PURE__ */ i("i", { children: e });
+								case 1: return /* @__PURE__ */ i("i", { children: t });
 								case 5:
-								case 6: return /* @__PURE__ */ i("b", { children: e });
-								default: return e;
+								case 6: return /* @__PURE__ */ i("b", { children: t });
+								default: return t;
 							}
 						},
-						children: r
-					}) : t.display_grade;
+						children: n
+					});
 					return /* @__PURE__ */ a("div", {
-						className: d("LiturgyOfTheDayInner", o),
-						style: p ? {
-							backgroundColor: t.color[0],
-							color: u.includes(t.color[0]) ? "white" : "black"
+						className: m("LiturgyOfTheDayInner", o),
+						style: h ? {
+							backgroundColor: e.color[0],
+							color: c.includes(e.color[0]) ? "white" : "black"
 						} : {},
 						children: [
 							/* @__PURE__ */ i("div", {
-								className: d("LiturgyOfTheDayFestivityName", s),
-								children: t.name
+								className: m("LiturgyOfTheDayFestivityName", s),
+								children: e.name
 							}),
 							/* @__PURE__ */ a("div", {
-								className: d("LiturgyOfTheDayGrade", c),
-								children: [h, !p && /* @__PURE__ */ i(N, {
-									colors: t.color,
-									colorsLcl: t.color_lcl
+								className: m("LiturgyOfTheDayGrade", u),
+								children: [d, !h && /* @__PURE__ */ i(z, {
+									colors: e.color,
+									colorsLcl: e.color_lcl
 								})]
 							}),
 							/* @__PURE__ */ i("div", {
-								className: d("LiturgyOfTheDayCommon", l),
-								children: t.common_lcl
+								className: m("LiturgyOfTheDayCommon", f),
+								children: e.common_lcl
 							}),
-							t.hasOwnProperty("liturgical_year") && /* @__PURE__ */ i("div", {
-								className: d("LiturgyOfTheDayLiturgicalYear", f),
-								children: t.liturgical_year
+							e.hasOwnProperty("liturgical_year") && /* @__PURE__ */ i("div", {
+								className: m("LiturgyOfTheDayLiturgicalYear", p),
+								children: e.liturgical_year
 							})
 						]
-					}, n);
+					}, t);
 				})]
 			});
 		}, {
-			litCalData: y,
-			dateDiff: k,
-			liturgyOfTheDayProps: v
+			litCalData: w,
+			dateDiff: P,
+			liturgyOfTheDayProps: C
 		})]
 	});
 };
-export { p as LiturgyOfTheDay };
+export { g as LiturgyOfTheDay };
