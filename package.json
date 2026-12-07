@@ -45,7 +45,6 @@
     "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.3.1",
     "i18next": "^26.7.2",
-    "i18next-scanner": "^3.1.0",
     "jsdom": "^31.0.1",
     "react": "^18",
     "react-dom": "^18",

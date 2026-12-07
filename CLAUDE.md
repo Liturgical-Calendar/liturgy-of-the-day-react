@@ -15,6 +15,7 @@ holds a small demo app. See `README.md` for the props, install and usage.
 src/lib/index.js                          # library entry: export { LiturgyOfTheDay }
 src/lib/components/LiturgyOfTheDay.jsx    # the component
 src/lib/components/LiturgyOfTheDay.test.jsx
+src/lib/components/translations.test.js   # translation files in step with the t() keys
 src/lib/components/__fixtures__/          # v5-shaped /calendars and /calendar responses for the tests
 src/lib/components/locales/{en,it,es,de,fr,pt}/translation.json
 src/lib/clientKey.js                      # bundled public client key ('' until one is minted)
@@ -71,8 +72,11 @@ anyway, so a grade test needs an event below 7.
 ## Conventions
 
 - **Rebuild `dist/`** with `yarn build` whenever the component changes, and commit it with the change.
-- **Translations:** `i18next-scanner.config.cjs` has `removeUnusedKeys: true`; running the scanner deletes keys that
-  are not referenced through `t()`. Review its output before committing.
+- **Translations:** `src/lib/components/translations.test.js` keeps the files in step with the code. Every key passed
+  to `t()` must be a string literal and exist in all six languages, no language may keep a key the code does not use,
+  and a translation must keep the English `{{placeholders}}`. To add a string, call `t('new-key')`, add the key with its
+  English text to `locales/en`, and add it to the other languages (`""` until translated: the component then shows the
+  English text, through `returnEmptyString: false`).
 - **Markdown** follows `.markdownlint.yml` (lines up to 180 characters): `npx --yes markdownlint-cli "**/*.md"`.
 - **Branches and PRs:** branch from `main` and open PRs against `main`; they are merged with merge commits. Never commit
   `node_modules`, `build/` or `certs/`.
