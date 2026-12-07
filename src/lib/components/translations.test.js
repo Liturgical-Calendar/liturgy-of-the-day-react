@@ -17,16 +17,34 @@ const sourceFiles = (dir) => readdirSync(dir).flatMap((name) => {
   return /\.(js|jsx)$/.test(name) && !/\.test\.(js|jsx)$/.test(name) ? [path] : [];
 });
 
-// The first argument of every t(...) call.
+// The first argument of every t(...) call: a whole quoted string, or else the text up to the first comma or parenthesis.
+const callArguments = (source) =>
+  [...source.matchAll(/(?<![\w.$])t\s*\(\s*(?:(['"])((?:\\.|(?!\1)[^\\])*)\1|([^,)]*?))\s*[,)]/g)]
+    .map((m) => (m[1] ? m[1] + m[2] + m[1] : m[3]));
 const firstArguments = sourceFiles(LIB).flatMap((file) =>
-  [...readFileSync(file, 'utf8').matchAll(/(?<![\w.$])t\(\s*([^,)]*?)\s*[,)]/g)].map((m) => ({ file, arg: m[1] })));
-const literal = (arg) => /^(['"])(.*)\1$/.exec(arg)?.[2];
+  callArguments(readFileSync(file, 'utf8')).map((arg) => ({ file, arg })));
+const literal = (arg) => /^(['"])(.*)\1$/s.exec(arg)?.[2];
 
 const usedKeys = [...new Set(firstArguments.map(({ arg }) => literal(arg)).filter((key) => key !== undefined))].sort();
 const languages = readdirSync(LOCALES).sort();
 const translations = Object.fromEntries(languages.map((lng) =>
   [lng, JSON.parse(readFileSync(join(LOCALES, lng, 'translation.json'), 'utf8'))]));
 const placeholders = (text) => [...text.matchAll(/\{\{\s*([\w.]+)[^}]*\}\}/g)].map((m) => m[1]).sort();
+
+describe('finding t() calls', () => {
+  it.each([
+    ["t('or')", ["'or'"]],
+    ["t ('spaced')", ["'spaced'"]],
+    ["t( \"double\" )", ['"double"']],
+    ["t('a, b', { x })", ["'a, b'"]],
+    ["t('a) b')", ["'a) b'"]],
+    ["t (key)", ['key']],
+    ["t(`tpl`)", ['`tpl`']],
+    ["x.t('no'); split('no'); $t('no'); at('no')", []],
+  ])('reads %s', (source, expected) => {
+    expect(callArguments(source)).toEqual(expected);
+  });
+});
 
 describe('translations', () => {
   it('finds the t() calls it checks', () => {
