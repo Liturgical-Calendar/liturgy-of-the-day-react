@@ -54,10 +54,11 @@ describe('LiturgyOfTheDay', () => {
     expect(screen.getByText(/Sunday, December 6, 2026/)).toBeTruthy();
   });
 
-  it('shows English where a language has no translation yet, not an empty label', async () => {
-    render(<LiturgyOfTheDay nationalCalendar="US" locale="de" />);
-    expect(await screen.findByText('Liturgy of the Day')).toBeTruthy();
-    expect(screen.getByText(/^Liturgy of Sonntag, 6\. Dezember 2026$/)).toBeTruthy();
+  it('shows its labels in the language of the locale prop', async () => {
+    render(<LiturgyOfTheDay nationalCalendar="US" locale="de" LiturgicalColorAsBG={false} />);
+    expect(await screen.findByText('Liturgie des Tages')).toBeTruthy();
+    expect(screen.getByText(/^Liturgie vom Sonntag, 6\. Dezember 2026$/)).toBeTruthy();
+    expect(screen.getAllByText(/^liturgische Farbe:/).length).toBeGreaterThan(0);
   });
 
   it('moves to the next day with the next button', async () => {

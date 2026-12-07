@@ -19,32 +19,32 @@ var o = {
 		"liturgical-color": "colore liturgico"
 	} },
 	es: { translation: {
-		or: "",
-		propError: "",
-		"liturgy-of": "",
-		"Liturgy-of-the-Day": "",
-		"liturgical-color": ""
+		or: "o",
+		propError: "La propiedad {{prop}} tiene un valor no válido, los valores válidos son:",
+		"liturgy-of": "Liturgia del",
+		"Liturgy-of-the-Day": "Liturgia del día",
+		"liturgical-color": "color litúrgico"
 	} },
 	de: { translation: {
-		or: "",
-		propError: "",
-		"liturgy-of": "",
-		"Liturgy-of-the-Day": "",
-		"liturgical-color": ""
+		or: "oder",
+		propError: "Die Eigenschaft {{prop}} hat einen ungültigen Wert, gültige Werte sind:",
+		"liturgy-of": "Liturgie vom",
+		"Liturgy-of-the-Day": "Liturgie des Tages",
+		"liturgical-color": "liturgische Farbe"
 	} },
 	fr: { translation: {
-		or: "",
-		propError: "",
-		"liturgy-of": "",
-		"Liturgy-of-the-Day": "",
-		"liturgical-color": ""
+		or: "ou",
+		propError: "La propriété {{prop}} a une valeur non valide, les valeurs valides sont\xA0:",
+		"liturgy-of": "Liturgie du",
+		"Liturgy-of-the-Day": "Liturgie du jour",
+		"liturgical-color": "couleur liturgique"
 	} },
 	pt: { translation: {
-		or: "",
-		propError: "",
-		"liturgy-of": "",
-		"Liturgy-of-the-Day": "",
-		"liturgical-color": ""
+		or: "ou",
+		propError: "A propriedade {{prop}} tem um valor inválido, os valores válidos são:",
+		"liturgy-of": "Liturgia de",
+		"Liturgy-of-the-Day": "Liturgia do dia",
+		"liturgical-color": "cor litúrgica"
 	} }
 }, s = "https://litcal.johnromanodorazio.com/api/v5", c = [
 	"green",

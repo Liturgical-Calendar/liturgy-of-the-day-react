@@ -1,7 +1,7 @@
 {
-    "or": "",
-    "propError": "",
-    "liturgy-of": "",
-    "Liturgy-of-the-Day": "",
-    "liturgical-color": ""
+    "or": "o",
+    "propError": "La propiedad {{prop}} tiene un valor no válido, los valores válidos son:",
+    "liturgy-of": "Liturgia del",
+    "Liturgy-of-the-Day": "Liturgia del día",
+    "liturgical-color": "color litúrgico"
 }
