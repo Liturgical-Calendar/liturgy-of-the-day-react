@@ -54,6 +54,12 @@ describe('LiturgyOfTheDay', () => {
     expect(screen.getByText(/Sunday, December 6, 2026/)).toBeTruthy();
   });
 
+  it('shows English where a language has no translation yet, not an empty label', async () => {
+    render(<LiturgyOfTheDay nationalCalendar="US" locale="de" />);
+    expect(await screen.findByText('Liturgy of the Day')).toBeTruthy();
+    expect(screen.getByText(/^Liturgy of Sonntag, 6\. Dezember 2026$/)).toBeTruthy();
+  });
+
   it('moves to the next day with the next button', async () => {
     render(<LiturgyOfTheDay nationalCalendar="US" locale="en" allowPrevNext={true} />);
     await screen.findByText('Saint Test');
