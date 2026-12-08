@@ -70,6 +70,8 @@ const createI18n = () => {
   instance.init({
     lng: 'en',
     fallbackLng: 'en',
+    // An empty string in a translation file means "not translated yet": show the English text instead.
+    returnEmptyString: false,
     resources,
     initAsync: false,
     react: {
